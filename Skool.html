@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>Aprende a usar la IA en tu trabajo real — asesoría uno a uno</title>
+<meta name="description" content="Abres ChatGPT y no sabes qué escribirle. En 5 sesiones uno a uno dejamos la IA instalada en tu trabajo real: tus proyectos, tus documentos, tus tareas.">
+<meta property="og:title" content="No es que la IA no sirva para tu trabajo. Es que nadie te enseñó a usarla.">
+<meta property="og:description" content="Asesoría uno a uno para dejar la IA funcionando con tus proyectos reales. Empieza con una sesión de diagnóstico de 1 hora.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,600;100,700;125,800;125,900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+  body{background:#000;}
+  :root{
+    --black:#000;--ink:#0A0A0C;--surf:#111113;--surf2:#151517;--line:#222226;--line2:#2C2C32;
+    --bone:#F1EDE3;--muted:#B4B4BC;--text:#EDEDF2;
+    --lime:#C8FF3C;--violet:#7C5CFF;--magenta:#FF4DCB;--blue:#2F6BFF;--coral:#FF5A2C;--amber:#FFD23D;
+    --sans:'Space Grotesk',sans-serif;--mono:'JetBrains Mono',monospace;--disp:'Archivo',sans-serif;
+  }
+  a{color:var(--lime);text-decoration:none;}
+  a:hover{color:#DBFF7A;}
+  ::selection{background:#C8FF3C;color:#000;}
+  button{font-family:inherit;}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  @media (max-width:1040px){ .nav-links{display:none !important;} }
+  @media (max-width:860px){
+    .wrap{padding-left:22px !important;padding-right:22px !important;}
+    .blk{padding-top:80px !important;padding-bottom:80px !important;}
+    .hero-grid{grid-template-columns:minmax(0,1fr) !important;gap:38px !important;}
+    .hero-photo{order:-1;max-width:330px;margin:0 auto;}
+    .cards-2{grid-template-columns:minmax(0,1fr) !important;}
+    .steps-3{grid-template-columns:minmax(0,1fr) !important;}
+    .autor-grid{grid-template-columns:minmax(0,1fr) !important;}
+    .mock-body{grid-template-columns:minmax(0,1fr) !important;}
+    .mock-side{border-right:none !important;border-bottom:1px solid var(--line) !important;}
+    .cta-btn{width:100% !important;max-width:none !important;}
+    .h1{font-size:34px !important;}
+    .h2{font-size:27px !important;}
+    .pad-page{padding-bottom:108px !important;}
+    nav{padding:14px 22px !important;}
+  }
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"No sé nada de tecnología.","acceptedAnswer":{"@type":"Answer","text":"Es justo con quien trabajo mejor. Aquí no se programa nada. Si sabes usar WhatsApp y Google Drive, tienes lo que se necesita."}},{"@type":"Question","name":"¿Y si después no lo uso?","acceptedAnswer":{"@type":"Answer","text":"No te dejo apuntes, te dejo tu cuenta funcionando con tus cosas dentro. Es más difícil abandonar algo que ya está armado que un curso que nunca abriste."}},{"@type":"Question","name":"¿Tengo que pagar todo de una vez?","acceptedAnswer":{"@type":"Answer","text":"No. Pagas cada sesión cuando la agendas. Empiezas con $1,200 MXN y decides sobre la marcha."}},{"@type":"Question","name":"¿Necesito pagar una suscripción?","acceptedAnswer":{"@type":"Answer","text":"Sí, y es aparte: alrededor de $400 MXN al mes, directo con la plataforma. En la sesión 1 te explico cuál te conviene."}},{"@type":"Question","name":"¿Es seguro subir información de mi negocio?","acceptedAnswer":{"@type":"Answer","text":"Es una de las cosas que vemos. Salimos con criterios claros de qué sí, qué no, y cómo manejar datos de tus clientes."}},{"@type":"Question","name":"¿Y si no me alcanza con las 5 sesiones?","acceptedAnswer":{"@type":"Answer","text":"Agregamos las que necesites al mismo precio."}}]}</script>
+</helmet>
+<div ref="{{rootRef}}" class="pad-page" style="background:var(--black);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;">
+
+  <!-- ===== NAV (mismo que el store) ===== -->
+  <nav style="position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:18px 48px;background:rgba(0,0,0,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);">
+    <a href="/" style="display:flex;align-items:center;"><img src="assets/uxful-bone.png" alt="UXFUL" style="height:20px;width:auto;display:block;"/></a>
+    <div class="nav-links" style="display:flex;gap:24px;font-family:var(--sans);font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text);">
+      <a href="/nosotros" style="color:inherit;text-decoration:none;white-space:nowrap;" onMouseOver="{{hoverOn}}" onMouseOut="{{hoverOff}}">UXFUL</a>
+      <a href="/servicios" style="color:inherit;text-decoration:none;white-space:nowrap;" onMouseOver="{{hoverOn}}" onMouseOut="{{hoverOff}}">Así trabajamos</a>
+      <a href="/diagnostico" style="color:inherit;text-decoration:none;white-space:nowrap;" onMouseOver="{{hoverOn}}" onMouseOut="{{hoverOff}}">Diagnóstico</a>
+      <a href="/equipo" style="color:inherit;text-decoration:none;white-space:nowrap;" onMouseOver="{{hoverOn}}" onMouseOut="{{hoverOff}}">Nosotros</a>
+      <a href="/skool" style="color:var(--lime);text-decoration:none;white-space:nowrap;">IA Skool</a>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;">
+      <a href="/contacto" style="display:flex;align-items:center;gap:9px;white-space:nowrap;background:transparent;border:1px solid var(--line2);color:var(--bone);font-family:var(--sans);font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:9px 14px 9px 12px;border-radius:999px;text-decoration:none;">
+        <svg viewBox="0 0 24 24" style="width:16px;height:16px;" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"></circle><circle cx="17.5" cy="20" r="1.4"></circle><path d="M2 3h2.2l2.6 12h11.4l2.2-8H6"></path></svg>
+        Tienda
+      </a>
+      <button class="nav-cta" data-cta="nav" data-todo-link="cal-diagnostico-1200" onClick="{{onCta}}" style="background:var(--lime);color:#000;font-family:var(--sans);font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;padding:11px 18px;border:none;border-radius:2px;cursor:pointer;">Agendar diagnóstico →</button>
+    </div>
+  </nav>
+
+  <!-- ============ 1 · HERO ============ -->
+  <section id="top" data-screen-label="Hero" data-hero style="position:relative;overflow:hidden;border-bottom:1px solid var(--line);">
+    <div style="position:absolute;inset:0;pointer-events:none;overflow:hidden;">
+      <div style="position:absolute;left:-8%;top:-30%;width:52%;height:150%;background:radial-gradient(circle at 45% 50%, rgba(124,92,255,0.26), transparent 62%);filter:blur(26px);"></div>
+      <div style="position:absolute;right:-10%;bottom:-40%;width:55%;height:150%;background:radial-gradient(circle at 55% 45%, rgba(255,77,203,0.20), transparent 64%);filter:blur(26px);"></div>
+    </div>
+    <div class="wrap" style="position:relative;max-width:1180px;margin:0 auto;padding:64px 48px 74px;">
+      <div class="hero-grid" style="display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,0.92fr);gap:56px;align-items:center;">
+        <div>
+          <div style="display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--lime);border:1px solid var(--lime);border-radius:999px;padding:6px 14px;margin-bottom:26px;"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--lime);animation:blink 1.4s infinite;"></span>IA Skool · Asesoría uno a uno</div>
+          <h1 class="h1" style="font-family:var(--disp);font-stretch:125%;font-weight:900;font-size:46px;line-height:1.02;letter-spacing:-0.025em;margin-bottom:14px;text-wrap:pretty;">YA SABES QUE LA IA TE PUEDE AHORRAR HORAS.</h1>
+          <div style="font-family:var(--disp);font-stretch:115%;font-weight:700;font-size:26px;line-height:1.14;letter-spacing:-0.01em;margin-bottom:28px;background:linear-gradient(95deg,#C8FF3C,#7C5CFF 45%,#FF4DCB);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-wrap:pretty;">Lo que no sabes es por dónde empezar.</div>
+          <p style="font-size:18px;line-height:1.6;color:#9A9AA2;margin-bottom:26px;text-wrap:pretty;">Abres ChatGPT o Claude, escribes algo, te contesta cualquier cosa, y lo cierras pensando “esto no es para mí”.</p>
+          <p style="font-size:21px;font-weight:600;line-height:1.45;color:var(--bone);margin-bottom:34px;border-left:3px solid var(--lime);padding-left:18px;">No es que no sea para ti. Es que nadie te enseñó a usarlo.</p>
+          <button class="cta-btn" data-cta="hero" data-todo-link="cal-diagnostico-1200" onClick="{{onCta}}" style="display:block;width:100%;max-width:430px;min-height:58px;background:var(--lime);color:#000;border:none;border-radius:3px;font-size:17px;font-weight:700;letter-spacing:.01em;padding:18px 26px;cursor:pointer;">Agendar mi diagnóstico — $1,200</button>
+          <div style="font-size:14px;color:#9A9AA2;margin-top:12px;">1 hora · En línea · Sin compromiso de continuar</div>
+          <div style="font-family:var(--mono);font-size:12px;color:var(--coral);margin-top:9px;letter-spacing:.02em;">⚠ PENDIENTE: evento de Cal.com con cobro de $1,200 (Stripe)</div>
+        </div>
+        <div class="hero-photo" style="position:relative;">
+          <div style="position:absolute;inset:-14px;display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:1fr;opacity:.5;pointer-events:none;">
+            <sc-for list="{{cells}}" as="cell" hint-placeholder-count="36">
+              <div style="aspect-ratio:1;border:0.5px solid rgba(255,255,255,0.05);background:{{cell.bg}};"></div>
+            </sc-for>
+          </div>
+          <div style="position:relative;aspect-ratio:4/5;border-radius:4px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 30px 80px rgba(124,92,255,0.22);">
+            <img src="assets/cynthia-hero.png" alt="Cynthia González" style="width:100%;height:100%;object-fit:cover;object-position:center 12%;display:block;"/>
+            <div style="position:absolute;left:0;right:0;bottom:0;padding:54px 22px 20px;background:linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.5) 48%, transparent 100%);">
+              <div style="font-family:var(--disp);font-stretch:115%;font-weight:800;font-size:21px;color:var(--bone);">Cynthia Glez</div>
+              <div style="font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--lime);margin-top:4px;">Quien te va a enseñar</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2 · IDENTIFICACIÓN ============ -->
+  <section class="blk" data-screen-label="Identificación" style="background:var(--ink);border-bottom:1px solid var(--line);padding:100px 0;">
+    <div class="wrap" style="max-width:1180px;margin:0 auto;padding:0 48px;">
+      <div style="font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);margin-bottom:16px;">// ¿Te suena?</div>
+      <h2 class="h2" style="font-family:var(--disp);font-stretch:120%;font-weight:900;font-size:33px;line-height:1.06;letter-spacing:-0.02em;margin-bottom:34px;">ESTO ES PARA TI SI…</h2>
+      <div class="cards-2" style="display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px;align-items:start;">
+        <div style="display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line);">
+          <sc-for list="{{siList}}" as="s" hint-placeholder-count="5">
+            <div style="display:flex;gap:15px;align-items:flex-start;background:var(--black);padding:19px 21px;">
+              <span style="flex:none;width:26px;height:26px;border-radius:50%;border:1px solid {{s.color}};display:flex;align-items:center;justify-content:center;margin-top:1px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="{{s.color}}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+              </span>
+              <span style="font-size:17.5px;line-height:1.55;color:var(--text);">{{s.t}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="background:var(--surf);border:1px solid var(--line);padding:24px 22px;">
+          <div style="font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;">Esto no es para ti si…</div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <sc-for list="{{noList}}" as="n" hint-placeholder-count="3">
+              <div style="display:flex;gap:11px;align-items:flex-start;">
+                <span style="color:var(--muted);font-size:15px;line-height:1.5;flex:none;">—</span>
+                <span style="font-size:15.5px;line-height:1.5;color:#8E8E96;">{{n}}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3 · EL GIRO ============ -->
+  <section class="blk" data-screen-label="El giro" style="position:relative;overflow:hidden;background:var(--surf);border-bottom:1px solid var(--line2);padding:100px 0;">
+    <div style="position:absolute;inset:0;pointer-events:none;overflow:hidden;">
+      <div style="position:absolute;left:-6%;top:-30%;width:48%;height:160%;background:radial-gradient(circle at 50% 50%, rgba(124,92,255,0.24), transparent 64%);filter:blur(28px);"></div>
+    </div>
+    <div class="wrap" style="position:relative;max-width:1180px;margin:0 auto;padding:0 48px;">
+      <div style="font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#A48CFF;margin-bottom:16px;">// El giro</div>
+      <h2 class="h2" style="font-family:var(--disp);font-stretch:122%;font-weight:900;font-size:36px;line-height:1.04;letter-spacing:-0.025em;margin-bottom:26px;max-width:860px;text-wrap:pretty;">NO TE VOY A DAR UN CURSO. TE VOY A DEJAR LA HERRAMIENTA FUNCIONANDO.</h2>
+      <div style="max-width:720px;">
+        <p style="font-size:18px;line-height:1.6;color:var(--text);margin-bottom:18px;text-wrap:pretty;">En 5 sesiones uno a uno dejamos la IA instalada en tu trabajo real: con tus proyectos, tus documentos, tu forma de escribir y tus tareas de todos los días.</p>
+        <p style="font-size:18px;line-height:1.6;color:var(--muted);margin-bottom:18px;text-wrap:pretty;">La mayoría de los cursos de IA te enseñan trucos. Terminas con apuntes y con la misma sensación de antes.</p>
+        <p style="font-size:18px;line-height:1.6;color:var(--text);margin-bottom:38px;text-wrap:pretty;">Yo trabajo al revés: nos metemos a tu cuenta, con tus tareas reales, y salimos con un espacio de trabajo armado que ya usas el lunes siguiente.</p>
+      </div>
+
+      <div style="font-family:var(--disp);font-stretch:112%;font-weight:800;font-size:20px;color:var(--bone);margin-bottom:18px;">Cuando terminamos, no tienes conocimiento suelto. Tienes:</div>
+      <div class="cards-2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:40px;">
+        <sc-for list="{{entregables}}" as="e" hint-placeholder-count="4">
+          <div style="background:var(--black);border:1px solid var(--line);border-top:3px solid {{e.color}};padding:22px 22px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+              <span style="color:{{e.color}};display:flex;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px;" aria-hidden="true"><path d="{{e.icon}}"></path></svg>
+              </span>
+              <span style="font-family:var(--disp);font-stretch:120%;font-weight:900;font-size:20px;color:{{e.dim}};line-height:1;">{{e.n}}</span>
+            </div>
+            <div style="font-size:17px;line-height:1.55;color:var(--text);">{{e.t}}</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <figure style="margin:0 0 38px;">
+        <div style="position:relative;border:1px solid var(--line2);border-radius:8px;background:#0E0E11;overflow:hidden;box-shadow:0 26px 70px rgba(0,0,0,0.6);">
+          <div style="display:flex;align-items:center;gap:8px;padding:11px 15px;background:#141418;border-bottom:1px solid var(--line);">
+            <span style="width:9px;height:9px;border-radius:50%;background:#3A3A42;"></span>
+            <span style="width:9px;height:9px;border-radius:50%;background:#3A3A42;"></span>
+            <span style="width:9px;height:9px;border-radius:50%;background:#3A3A42;"></span>
+            <span style="margin-left:10px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--muted);">Tu asistente de IA · espacio de trabajo</span>
+          </div>
+          <div class="mock-body" style="display:grid;grid-template-columns:200px minmax(0,1fr);min-height:400px;">
+            <aside class="mock-side" style="background:#0A0A0C;border-right:1px solid var(--line);padding:16px 13px;">
+              <div style="font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:11px;">Tus proyectos</div>
+              <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:20px;">
+                <sc-for list="{{mockProjects}}" as="p" hint-placeholder-count="3">
+                  <div style="{{p.style}}">
+                    <span style="flex:none;width:7px;height:7px;border-radius:2px;background:{{p.color}};"></span>
+                    <span style="flex:1;min-width:0;font-size:12.5px;line-height:1.3;color:{{p.fg}};">{{p.name}}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:11px;">Tu biblioteca</div>
+              <div style="display:flex;flex-direction:column;gap:4px;">
+                <sc-for list="{{mockPrompts}}" as="q" hint-placeholder-count="4">
+                  <div style="display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:3px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#6E6E76" stroke-width="1.7" stroke-linecap="round" style="width:11px;height:11px;flex:none;" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"></path></svg>
+                    <span style="flex:1;min-width:0;font-size:11.5px;color:#8E8E96;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{q}}</span>
+                  </div>
+                </sc-for>
+                <div style="font-family:var(--mono);font-size:11px;color:var(--muted);padding:5px 8px;">+ 11 más</div>
+              </div>
+            </aside>
+            <div style="padding:20px 22px;display:flex;flex-direction:column;gap:14px;min-width:0;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="width:9px;height:9px;border-radius:2px;background:var(--violet);flex:none;"></span>
+                <span style="font-family:var(--disp);font-stretch:112%;font-weight:800;font-size:16px;color:var(--bone);">Atención a clientes</span>
+              </div>
+              <div style="background:#0A0A0C;border:1px solid var(--line);border-radius:5px;padding:13px 15px;">
+                <div style="font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#A48CFF;margin-bottom:8px;">Instrucciones del proyecto</div>
+                <div style="font-size:12.5px;line-height:1.55;color:#9A9AA2;">Respondes como el equipo de mi tienda. Tono cercano, sin tecnicismos, siempre con el siguiente paso claro. Nunca prometes fechas de envío que no estén en la tabla de tiempos.</div>
+              </div>
+              <div>
+                <div style="font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Conocimiento cargado</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  <sc-for list="{{mockFiles}}" as="f" hint-placeholder-count="4">
+                    <span style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#B4B4BC;background:#141418;border:1px solid var(--line2);border-radius:3px;padding:5px 9px;">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="#6E6E76" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:11px;height:11px;flex:none;" aria-hidden="true"><path d="M6 3h9l4 4v14H6V3Zm8 0v5h5"></path></svg>
+                      {{f}}
+                    </span>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;background:#0A0A0C;border:1px solid rgba(47,107,255,0.4);border-radius:5px;padding:10px 13px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#6E9BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;flex:none;" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"></path></svg>
+                <span style="font-family:var(--mono);font-size:12px;color:#6E9BFF;">/responder-envio</span>
+                <span style="font-size:11.5px;color:var(--muted);">tu automatización, en un comando</span>
+              </div>
+              <div style="margin-top:2px;display:flex;flex-direction:column;gap:9px;">
+                <div style="align-self:flex-end;max-width:76%;background:#1C1C22;border-radius:9px 9px 2px 9px;padding:10px 13px;font-size:12.5px;line-height:1.5;color:var(--text);">Un cliente pregunta por su pedido #4412, va con 3 días de retraso. Contéstale.</div>
+                <div style="align-self:flex-start;max-width:86%;background:rgba(124,92,255,0.09);border:1px solid rgba(124,92,255,0.34);border-radius:9px 9px 9px 2px;padding:11px 14px;">
+                  <div style="font-size:12.5px;line-height:1.55;color:#C9C9D2;">Hola Ana, ya revisé tu pedido #4412. Salió de nuestro almacén ayer y va en camino contigo — tu guía es <span style="color:var(--bone);">7729 4410 2280</span> y llega el jueves. Perdón por los tres días de más, se nos empalmó con el fin de semana largo…</div>
+                  <div style="display:flex;align-items:center;gap:7px;margin-top:10px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#A48CFF;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:11px;height:11px;flex:none;" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+                    Usó tu tabla de tiempos y tu tono
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption style="font-family:var(--mono);font-size:12.5px;color:#8E8E96;margin-top:12px;line-height:1.5;letter-spacing:.02em;">Un espacio de trabajo terminado. Esto es lo que te llevas, no los apuntes.</figcaption>
+      </figure>
+
+      <button class="cta-btn" data-cta="giro" data-todo-link="cal-diagnostico-1200" onClick="{{onCta}}" style="display:block;width:100%;max-width:430px;min-height:58px;background:var(--lime);color:#000;border:none;border-radius:3px;font-size:17px;font-weight:700;letter-spacing:.01em;padding:18px 26px;cursor:pointer;">Agendar mi diagnóstico — $1,200</button>
+      <div style="font-size:14px;color:#9A9AA2;margin-top:12px;">1 hora · En línea · Sin compromiso de continuar</div>
+      <div style="font-family:var(--mono);font-size:12px;color:var(--coral);margin-top:9px;letter-spacing:.02em;">⚠ PENDIENTE: evento de Cal.com con cobro de $1,200 (Stripe)</div>
+    </div>
+  </section>
+
+  <!-- ============ 4 · CÓMO FUNCIONA ============ -->
+  <section class="blk" data-screen-label="Cómo funciona" style="background:var(--black);border-bottom:1px solid var(--line);padding:100px 0;">
+    <div class="wrap" style="max-width:1180px;margin:0 auto;padding:0 48px;">
+      <div style="font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:16px;">// El mecanismo</div>
+      <h2 class="h2" style="font-family:var(--disp);font-stretch:120%;font-weight:900;font-size:33px;line-height:1.06;letter-spacing:-0.02em;margin-bottom:30px;">ASÍ TRABAJAMOS</h2>
+
+      <div class="steps-3" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:38px;">
+        <sc-for list="{{pasos}}" as="p" hint-placeholder-count="3">
+          <div style="position:relative;background:var(--ink);border:1px solid var(--line);border-left:3px solid {{p.color}};padding:24px 22px;">
+            <div style="display:flex;align-items:center;gap:13px;margin-bottom:15px;">
+              <span style="flex:none;width:38px;height:38px;border-radius:50%;background:{{p.tint}};border:1px solid {{p.color}};display:flex;align-items:center;justify-content:center;color:{{p.color}};">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px;" aria-hidden="true"><path d="{{p.icon}}"></path></svg>
+              </span>
+              <span style="font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:{{p.color}};">Paso {{p.n}}</span>
+            </div>
+            <div style="font-size:17.5px;font-weight:600;line-height:1.35;color:var(--bone);">{{p.t}}</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="max-width:720px;">
+        <p style="font-size:18px;line-height:1.6;color:var(--text);margin-bottom:18px;text-wrap:pretty;">Nos vemos por videollamada. Tú compartes tu pantalla. Tú tocas la herramienta. Yo te voy guiando paso a paso y explicándote el porqué de cada decisión, pero quien ejecuta eres tú siempre.</p>
+        <p style="font-size:18px;line-height:1.6;color:var(--muted);margin-bottom:26px;text-wrap:pretty;">Lo hago así a propósito: si yo entrara a configurarte todo, terminarías con algo bonito que no sabes operar. Al hacerlo con tus manos, cuando acabe el programa no dependes de mí.</p>
+      </div>
+
+      <div style="display:flex;gap:16px;align-items:center;background:rgba(47,107,255,0.08);border:1px solid var(--blue);border-radius:4px;padding:22px 24px;margin-bottom:26px;max-width:720px;">
+        <span style="flex:none;color:var(--blue);display:flex;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px;" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="2"></rect><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"></path></svg>
+        </span>
+        <div style="font-size:19px;font-weight:600;line-height:1.45;color:var(--bone);">Nunca te pido tu contraseña. Nunca entro a tu cuenta.</div>
+      </div>
+
+      <p style="font-size:18px;line-height:1.6;color:var(--muted);max-width:720px;text-wrap:pretty;">Entre sesión y sesión yo preparo el material que vamos a montar — instrucciones, documentos, prompts — y tú llegas a instalarlo conmigo.</p>
+    </div>
+  </section>
+
+  <!-- ============ 5 · EL PROGRAMA ============ -->
+  <section id="programa" class="blk" data-screen-label="El programa" data-programa style="background:var(--ink);border-bottom:1px solid var(--line);padding:100px 0;">
+    <div class="wrap" style="max-width:1180px;margin:0 auto;padding:0 48px;">
+      <div style="font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--magenta);margin-bottom:16px;">// El programa</div>
+      <h2 class="h2" style="font-family:var(--disp);font-stretch:122%;font-weight:900;font-size:36px;line-height:1.04;letter-spacing:-0.025em;margin-bottom:22px;">5 SESIONES. DOS SEMANAS. TODO FUNCIONANDO.</h2>
+      <p style="font-size:18px;line-height:1.6;color:var(--muted);margin-bottom:40px;max-width:720px;text-wrap:pretty;">Agendamos dos sesiones por semana. En un mes te enfrías; en dos semanas terminas con el tema todavía fresco.</p>
+
+      <div style="position:relative;">
+        <div style="position:absolute;left:23px;top:40px;bottom:40px;width:2px;background:linear-gradient(180deg,#C8FF3C,#7C5CFF 28%,#FF4DCB 52%,#2F6BFF 76%,#FF5A2C);opacity:.55;"></div>
+        <div style="position:relative;display:flex;flex-direction:column;gap:14px;">
+          <sc-for list="{{sesiones}}" as="s" hint-placeholder-count="5">
+            <div data-sesion="{{s.n}}" style="{{s.rowStyle}}">
+              <div style="display:flex;gap:18px;align-items:flex-start;">
+                <div style="{{s.numStyle}}">{{s.n}}</div>
+                <div style="flex:1;min-width:0;background:{{s.cardBg}};border:1px solid {{s.cardBorder}};border-left:3px solid {{s.color}};padding:24px 24px;">
+                  <div style="display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:6px;">
+                    <span style="font-family:var(--disp);font-stretch:115%;font-weight:800;font-size:21px;letter-spacing:-0.01em;color:var(--bone);">{{s.title}}</span>
+                    <span style="font-family:var(--mono);font-size:17px;font-weight:500;color:{{s.color}};white-space:nowrap;">{{s.price}}</span>
+                  </div>
+                  <div style="{{s.badgeStyle}}">{{s.badge}}</div>
+                  <p style="font-size:17px;line-height:1.55;color:var(--muted);margin-bottom:16px;text-wrap:pretty;">{{s.body}}</p>
+                  <div style="display:flex;gap:11px;align-items:flex-start;background:{{s.tint}};border-left:2px solid {{s.color}};border-radius:0 3px 3px 0;padding:13px 16px;">
+                    <span style="flex:none;color:{{s.color}};display:flex;margin-top:2px;">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5"></path></svg>
+                    </span>
+                    <span style="font-size:16.5px;font-weight:500;line-height:1.45;color:var(--bone);">Te llevas: {{s.llevas}}</span>
+                  </div>
+                  <div style="{{s.noteStyle}}">{{s.note}}</div>
+                </div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <p style="font-size:18px;line-height:1.6;color:var(--text);margin:32px 0 38px;max-width:720px;text-wrap:pretty;">Y dos semanas de soporte por escrito para las dudas que salgan mientras lo usas.</p>
+
+      <button class="cta-btn" data-cta="programa" data-todo-link="cal-diagnostico-1200" onClick="{{onCta}}" style="display:block;width:100%;max-width:430px;min-height:58px;background:var(--lime);color:#000;border:none;border-radius:3px;font-size:17px;font-weight:700;letter-spacing:.01em;padding:18px 26px;cursor:pointer;">Agendar mi diagnóstico — $1,200</button>
+      <div style="font-size:14px;color:#9A9AA2;margin-top:12px;">1 hora · En línea · Sin compromiso de continuar</div>
+      <div style="font-family:var(--mono);font-size:12px;color:var(--coral);margin-top:9px;letter-spacing:.02em;">⚠ PENDIENTE: evento de Cal.com con cobro de $1,200 (Stripe)</div>
+    </div>
+  </section>
+
+  <!-- ============ 6 · OBJECIONES ============ -->
+  <section class="blk" data-screen-label="Objeciones" style="background:var(--black);border-bottom:1px solid var(--line);padding:100px 0;">
+    <div class="wrap" style="max-width:1180px;margin:0 auto;padding:0 48px;">
+      <div style="font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-bottom:16px;">// Objeciones</div>
+      <h2 class="h2" style="font-family:var(--disp);font-stretch:120%;font-weight:900;font-size:33px;line-height:1.06;letter-spacing:-0.02em;margin-bottom:30px;">LO QUE PROBABLEMENTE ESTÁS PENSANDO</h2>
+      <div style="max-width:860px;border-top:1px solid var(--line);">
+        <sc-for list="{{faqs}}" as="f" hint-placeholder-count="6">
+          <div style="border-bottom:1px solid var(--line);">
+            <button data-faq="{{f.i}}" onClick="{{onFaq}}" style="display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:58px;background:transparent;border:none;text-align:left;padding:18px 2px;cursor:pointer;color:var(--bone);">
+              <span style="display:flex;align-items:center;gap:14px;min-width:0;">
+                <span style="flex:none;width:7px;height:7px;border-radius:50%;background:{{f.dot}};"></span>
+                <span style="font-size:18px;font-weight:500;line-height:1.45;">“{{f.q}}”</span>
+              </span>
+              <span style="flex:none;font-family:var(--mono);font-size:22px;font-weight:400;color:{{f.dot}};line-height:1;width:20px;text-align:center;">{{f.sign}}</span>
+            </button>
+            <div style="{{f.panelStyle}}">
+              <p style="font-size:17.5px;line-height:1.6;color:var(--muted);padding:0 2px 22px 21px;text-wrap:pretty;">{{f.a}}</p>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 7 · QUIÉN TE VA A ENSEÑAR ============ -->
+  <section class="blk" data-screen-label="Autoría" style="position:relative;overflow:hidden;background:var(--ink);border-bottom:1px solid var(--line);padding:100px 0;">
+    <div style="position:absolute;inset:0;pointer-events:none;overflow:hidden;">
+      <div style="position:absolute;right:-8%;top:-20%;width:46%;height:150%;background:radial-gradient(circle at 55% 50%, rgba(255,77,203,0.20), transparent 64%);filter:blur(28px);"></div>
+    </div>
+    <div class="wrap" style="position:relative;max-width:1180px;margin:0 auto;padding:0 48px;">
+      <div style="font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--magenta);margin-bottom:16px;">// Quién te va a enseñar</div>
+      <div class="autor-grid" style="display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:40px;align-items:center;">
+        <div style="position:relative;aspect-ratio:4/5;border:1px solid var(--line2);border-radius:4px;overflow:hidden;box-shadow:0 26px 70px rgba(255,77,203,0.18);">
+          <img src="assets/cynthia-autoria.png" alt="Cynthia González" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block;"/>
+        </div>
+        <div>
+          <h2 class="h2" style="font-family:var(--disp);font-stretch:120%;font-weight:900;font-size:33px;line-height:1.06;letter-spacing:-0.02em;margin-bottom:22px;">SOY CYNTHIA.</h2>
+          <p style="font-size:18px;line-height:1.65;color:var(--text);margin-bottom:18px;text-wrap:pretty;">Llevo años trabajando en marketing y comercio electrónico, y la IA no es un tema que estudié — es la herramienta con la que despacho clientes reales todos los días.</p>
+          <p style="font-size:18px;line-height:1.65;color:var(--muted);text-wrap:pretty;">Esta asesoría existe porque me la pidieron: amigos, colegas y conocidos que me veían usarla y no sabían cómo empezar. Se la di tantas veces que terminé ordenándola.</p>
+        </div>
+      </div>
+      <div data-testimonios style="display:{{testimoniosDisplay}};margin-top:48px;padding-top:36px;border-top:1px solid var(--line);">
+        <div style="font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;">Espacio reservado · testimonios en video</div>
+        <div class="steps-3" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;">
+          <sc-for list="{{testimonios}}" as="t" hint-placeholder-count="3">
+            <div style="position:relative;aspect-ratio:9/16;border:1px dashed var(--line2);border-radius:4px;background:var(--black);overflow:hidden;">
+              <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="{{t.id}}" shape="rect" placeholder="{{t.ph}}" style="position:absolute;inset:0;width:100%;height:100%;display:block;" hint-size="100%,100%"></x-import>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 8 · CIERRE ============ -->
+  <section data-screen-label="Cierre" data-cierre style="position:relative;overflow:hidden;background:var(--lime);color:#0A0A0C;padding:96px 0;">
+    <div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,1fr);grid-auto-rows:1fr;opacity:.14;pointer-events:none;">
+      <sc-for list="{{closeCells}}" as="c" hint-placeholder-count="30">
+        <div style="aspect-ratio:1;border:0.5px solid rgba(0,0,0,0.18);background:{{c.bg}};"></div>
+      </sc-for>
+    </div>
+    <div class="wrap" style="position:relative;max-width:1180px;margin:0 auto;padding:0 48px;">
+      <h2 class="h2" style="font-family:var(--disp);font-stretch:125%;font-weight:900;font-size:46px;line-height:1;letter-spacing:-0.03em;margin-bottom:22px;">EMPIEZA CON UNA HORA.</h2>
+      <p style="font-size:18px;line-height:1.6;color:#17200A;margin-bottom:14px;max-width:660px;text-wrap:pretty;">No tienes que decidir el programa completo hoy. Agenda el diagnóstico, te digo con claridad qué puede hacer la IA por tu trabajo, y de ahí tú decides.</p>
+      <p style="font-size:16px;line-height:1.55;color:#36421A;margin-bottom:32px;">Si no te convence, te quedas con el mapa y no pasa nada.</p>
+      <button class="cta-btn" data-cta="cierre" data-todo-link="cal-diagnostico-1200" onClick="{{onCta}}" style="display:block;width:100%;max-width:430px;min-height:58px;background:#0A0A0C;color:var(--lime);border:none;border-radius:3px;font-size:17px;font-weight:700;letter-spacing:.01em;padding:18px 26px;cursor:pointer;">Agendar mi diagnóstico — $1,200</button>
+      <div style="font-size:14px;color:#36421A;margin-top:12px;">1 hora · En línea · Cupo limitado a 3 casos por semana</div>
+      <div style="font-family:var(--mono);font-size:12px;color:#5A2008;margin-top:9px;letter-spacing:.02em;">⚠ PENDIENTE: evento de Cal.com con cobro de $1,200 (Stripe)</div>
+    </div>
+  </section>
+
+  <footer style="background:var(--black);padding:34px 0 40px;">
+    <div class="wrap" style="max-width:1180px;margin:0 auto;padding:0 48px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <img src="assets/uxful-bone.png" alt="UXFUL" style="height:15px;width:auto;display:block;opacity:.65;"/>
+        <span style="font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">IA Skool · 2026</span>
+      </div>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:#9A9AA2;">
+        <a href="#" data-todo-link="aviso-privacidad" style="color:#9A9AA2;text-decoration:underline;text-underline-offset:3px;">Aviso de privacidad</a>
+        <a href="mailto:hola@uxful.mx" style="color:#9A9AA2;text-decoration:underline;text-underline-offset:3px;">hola@uxful.mx</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- barra fija móvil -->
+  <div style="{{stickyStyle}}">
+    <button data-cta="sticky" data-todo-link="cal-diagnostico-1200" onClick="{{onCta}}" style="display:block;width:100%;min-height:52px;background:var(--lime);color:#000;border:none;border-radius:3px;font-size:16px;font-weight:700;padding:15px 20px;cursor:pointer;">Agendar mi diagnóstico — $1,200</button>
+    <div style="font-size:13px;color:#9A9AA2;text-align:center;margin-top:7px;">1 hora · En línea · Sin compromiso</div>
+  </div>
+</div>
+
+<template id="__bundler_thumbnail">
+  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <rect width="100" height="100" fill="#0A0A0C"></rect>
+    <line x1="34" y1="34" x2="66" y2="66" stroke="#C8FF3C" stroke-width="11"></line>
+    <line x1="66" y1="34" x2="34" y2="66" stroke="#C8FF3C" stroke-width="11"></line>
+  </svg>
+</template>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;mostrarTestimonios&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Bloque 7 · Autoría&quot;}}">
+class Component extends DCLogic {
+  state = { open: { 2: true }, sticky: false, seen: {} };
+
+  constructor(props){ super(props); this.rootRef = React.createRef(); }
+
+  componentDidMount(){
+    const root = this.rootRef.current;
+    if(!root) return;
+
+    const rows = [...root.querySelectorAll('[data-sesion]')];
+    if('IntersectionObserver' in window){
+      const io = new IntersectionObserver((ents)=>{
+        let hit = null;
+        ents.forEach(e=>{ if(e.isIntersecting){ hit = hit || {}; hit[e.target.getAttribute('data-sesion')] = true; io.unobserve(e.target); } });
+        if(hit) this.setState(s=>({ seen: Object.assign({}, s.seen, hit) }));
+      }, { threshold: 0.32, rootMargin: '0px 0px -10% 0px' });
+      rows.forEach(el=>io.observe(el));
+      this._io = io;
+      setTimeout(()=>{
+        const pend = {};
+        rows.forEach(el=>{ if(el.getBoundingClientRect().top < window.innerHeight) pend[el.getAttribute('data-sesion')] = true; });
+        if(Object.keys(pend).length) this.setState(s=>({ seen: Object.assign({}, s.seen, pend) }));
+      }, 2400);
+    } else {
+      const all = {}; rows.forEach(el=>{ all[el.getAttribute('data-sesion')] = true; });
+      this.setState({ seen: all });
+    }
+
+    const hero = root.querySelector('[data-hero]');
+    const cierre = root.querySelector('[data-cierre]');
+    this._onScroll = ()=>{
+      const pastHero = hero ? hero.getBoundingClientRect().bottom < 0 : false;
+      const atCierre = cierre ? cierre.getBoundingClientRect().top < window.innerHeight * 0.9 : false;
+      const next = pastHero && !atCierre;
+      if(next !== this.state.sticky) this.setState({ sticky: next });
+    };
+    window.addEventListener('scroll', this._onScroll, { passive:true });
+    window.addEventListener('resize', this._onScroll, { passive:true });
+    this._onScroll();
+
+    const prog = root.querySelector('[data-programa]');
+    if(prog && 'IntersectionObserver' in window){
+      const ioP = new IntersectionObserver((ents)=>{
+        ents.forEach(e=>{ if(e.isIntersecting){ this.track('scroll_programa'); ioP.disconnect(); } });
+      }, { threshold: 0.15 });
+      ioP.observe(prog);
+      this._ioP = ioP;
+    }
+    this.track('view_landing');
+  }
+
+  componentWillUnmount(){
+    if(this._io) this._io.disconnect();
+    if(this._ioP) this._ioP.disconnect();
+    window.removeEventListener('scroll', this._onScroll);
+    window.removeEventListener('resize', this._onScroll);
+  }
+
+  track(event, params){
+    const payload = Object.assign({ event }, params || {});
+    if(typeof window.dataLayer !== 'undefined' && window.dataLayer.push) window.dataLayer.push(payload);
+    if(typeof window.gtag === 'function') window.gtag('event', event, params || {});
+  }
+
+  renderVals(){
+    const S = this.state;
+    const C = { lime:'#C8FF3C', violet:'#7C5CFF', magenta:'#FF4DCB', blue:'#2F6BFF', coral:'#FF5A2C', amber:'#FFD23D' };
+    const spectrum = [C.lime, C.violet, C.magenta, C.blue, C.coral, C.amber];
+    const tint = (hex, a) => {
+      const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+      return `rgba(${r},${g},${b},${a})`;
+    };
+
+    // grid modular del sistema de marca, detrás de la foto del hero
+    const litHero = new Set([1,4,8,11,15,19,22,27,30,33]);
+    const cells = [];
+    for(let i=0;i<36;i++){ cells.push({ bg: litHero.has(i) ? spectrum[i % spectrum.length] : 'transparent' }); }
+    const litClose = new Set([2,7,11,16,21,25,28]);
+    const closeCells = [];
+    for(let i=0;i<30;i++){ closeCells.push({ bg: litClose.has(i) ? '#0A0A0C' : 'transparent' }); }
+
+    const siList = [
+      'Usas ChatGPT o Claude de vez en cuando y sientes que le sacas el 10%',
+      'No sabes nada de código y crees que eso te deja fuera',
+      'Te da miedo subir información de tus clientes y no sabes qué sí y qué no',
+      'Ves a otros hablar de “agentes” y “automatizaciones” y no entiendes de qué hablan',
+      'Ya intentaste aprender por YouTube y terminaste con 40 videos guardados y cero cambios en tu trabajo'
+    ].map((t,i)=>({ t, color: spectrum[i % spectrum.length] }));
+
+    const noList = [
+      'Buscas un curso grabado que puedas ver a tu ritmo',
+      'Quieres aprender a programar',
+      'Esperas que yo haga tu trabajo por ti'
+    ];
+
+    const entregables = [
+      ['01','Tus proyectos creados y configurados', C.lime, 'M3 7h6l2 2h10v10H3V7Zm4 6h10'],
+      ['02','Tu información cargada, para que la IA entienda tu negocio sin que se lo expliques cada vez', C.violet, 'M6 3h9l4 4v14H6V3Zm8 0v5h5M9 13h7M9 17h5'],
+      ['03','Una biblioteca de instrucciones hechas para lo que tú haces', C.magenta, 'M4 4h5v16H4V4Zm6 0h5v16h-5V4Zm7 1 4 15'],
+      ['04','Dos tareas que hacías a mano, ahora resueltas en un comando', C.blue, 'M13 2 4 14h6l-1 8 9-12h-6l1-8Z']
+    ].map(e=>({ n:e[0], t:e[1], color:e[2], icon:e[3], dim: e[2] }));
+
+    const pasos = [
+      ['1','Agendas', C.lime, 'M8 2v4M16 2v4M3.5 9h17M5 5h14a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 19 21H5a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 5 5Z'],
+      ['2','Compartes pantalla', C.violet, 'M3 5h18v11H3V5Zm5 15h8m-4-4v4'],
+      ['3','Sales con tu entorno armado', C.magenta, 'M3 7h7l2 2h9v10H3V7Zm6 7 2.5 2.5L16 12']
+    ].map(p=>({ n:p[0], t:p[1], color:p[2], icon:p[3], tint: tint(p[2], 0.1) }));
+
+    const sesionData = [
+      ['1','Diagnóstico','$1,200','Todavía no te capacito. Primero entiendo tu trabajo: qué haces cada semana, qué repites, dónde se te va el tiempo. Con eso te digo sin humo qué puede y qué no puede hacer la IA por ti.','tu mapa de oportunidades, tarea por tarea.','Al terminar esta sesión decides si seguimos. Si sí, tu tarea es llegar con tu cuenta y tu plan activos.', C.lime],
+      ['2','Fundamentos','$1,650','Aprendes a hablarle a la IA con tus propios casos, no con ejemplos de manual. Por qué a veces te contesta mal, qué es el contexto, cuándo verificar. Y definimos qué información nunca subes.','tu documento maestro de contexto.','', C.violet],
+      ['3','Tu espacio de trabajo','$1,650','Montamos tus tres proyectos con instrucciones personalizadas y cargamos tus documentos. Tú haces cada clic.','3 proyectos configurados y operando.','', C.magenta],
+      ['4','Tu biblioteca de prompts','$1,650','Llego con 15 prompts hechos para tus tareas. Los pruebas, los editas y aprendes la lógica para escribir los tuyos.','15 prompts documentados.','', C.blue],
+      ['5','Automatización y cierre','$1,650','Las dos tareas que más repites, convertidas en algo que ejecutas con un comando.','2 automatizaciones + el manual de tu entorno.','', C.coral]
+    ];
+    const sesiones = sesionData.map(s=>{
+      const first = s[0] === '1';
+      const seen = first || !!S.seen[s[0]];
+      const col = s[6];
+      return {
+        n:s[0], title:s[1], price:s[2], body:s[3], llevas:s[4], note:s[5], color:col, tint: tint(col, 0.09),
+        rowStyle: `opacity:${seen?1:0.7};transform:translateY(${seen?'0':'10px'});transition:opacity .5s ease, transform .5s cubic-bezier(.2,.7,.2,1);`,
+        cardBg: first ? tint(col, 0.06) : '#000',
+        cardBorder: first ? col : '#222226',
+        numStyle: `flex:none;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Archivo',sans-serif;font-stretch:120%;font-weight:900;font-size:20px;background:${first?col:'#0A0A0C'};color:${first?'#000':col};border:2px solid ${col};`,
+        badge: first ? 'La única que puedes reservar hoy' : '',
+        badgeStyle: first
+          ? `display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:${col};margin-bottom:13px;`
+          : 'display:none;',
+        noteStyle: s[5]
+          ? 'font-size:16px;line-height:1.5;color:#8E8E96;margin-top:15px;'
+          : 'display:none;'
+      };
+    });
+
+    const faqData = [
+      ['No sé nada de tecnología.','Perfecto, es justo con quien trabajo mejor. Aquí no se programa nada. Si sabes usar WhatsApp y Google Drive, tienes lo que se necesita.'],
+      ['¿Y si después no lo uso?','Por eso no te dejo apuntes, te dejo tu cuenta funcionando con tus cosas dentro. Es más difícil abandonar algo que ya está armado que un curso que nunca abriste.'],
+      ['¿Tengo que pagar todo de una vez?','No. Pagas cada sesión cuando la agendas. Empiezas con $1,200 y decides sobre la marcha.'],
+      ['¿Necesito pagar una suscripción?','Sí, y es aparte: alrededor de $400 MXN al mes, directo con la plataforma. En la sesión 1 te explico cuál te conviene. Sin eso no se puede construir nada.'],
+      ['¿Es seguro subir información de mi negocio?','Es una de las cosas que vemos. Salimos con criterios claros de qué sí, qué no, y cómo manejar datos de tus clientes.'],
+      ['¿Y si no me alcanza con las 5 sesiones?','Agregamos las que necesites al mismo precio. No te dejo a medias, pero tampoco te cobro por adelantado algo que quizá no ocupas.']
+    ];
+    const faqs = faqData.map((f,i)=>{
+      const open = !!S.open[i];
+      return { i:String(i), q:f[0], a:f[1], sign: open ? '−' : '+', dot: spectrum[i % spectrum.length],
+        panelStyle: open
+          ? 'overflow:hidden;max-height:400px;opacity:1;transition:max-height .4s cubic-bezier(.2,.7,.2,1), opacity .3s ease .05s;'
+          : 'overflow:hidden;max-height:0;opacity:0;transition:max-height .3s cubic-bezier(.2,.7,.2,1), opacity .18s ease;' };
+    });
+    const onFaq = (e)=>{
+      const i = (e.currentTarget || e.target.closest('[data-faq]')).getAttribute('data-faq');
+      this.setState(s=>({ open: Object.assign({}, s.open, { [i]: !s.open[i] }) }));
+    };
+
+    const onCta = (e)=>{
+      const pos = (e.currentTarget || e.target.closest('[data-cta]')).getAttribute('data-cta');
+      this.track('click_cta', { posicion: pos });
+    };
+
+    const hoverOn = (e)=>{ e.currentTarget.style.color = C.lime; };
+    const hoverOff = (e)=>{ e.currentTarget.style.color = 'inherit'; };
+
+    const mockProjects = [
+      ['Atención a clientes', C.violet, true],
+      ['Fichas de producto', C.lime, false],
+      ['Contenido y redes', C.magenta, false]
+    ].map(p=>({
+      name:p[0], color:p[1], fg: p[2] ? '#F1EDE3' : '#8E8E96',
+      style: `display:flex;gap:9px;align-items:center;padding:8px 9px;border-radius:3px;background:${p[2] ? tint(p[1], 0.12) : 'transparent'};border:1px solid ${p[2] ? tint(p[1], 0.4) : 'transparent'};`
+    }));
+    const mockPrompts = [
+      'Responder reclamo de envío',
+      'Ficha de producto con SEO',
+      'Resumen semanal de ventas',
+      'Post para redes desde una foto'
+    ];
+    const mockFiles = ['Catálogo 2026.csv', 'Tabla de tiempos de envío', 'Políticas de cambio', 'Tono de marca.docx'];
+
+    const testimonios = [
+      { id:'skool-testimonio-1', ph:'Video de 30s · caso 1' },
+      { id:'skool-testimonio-2', ph:'Video de 30s · caso 2' },
+      { id:'skool-testimonio-3', ph:'Video de 30s · caso 3' }
+    ];
+
+    return {
+      rootRef: this.rootRef,
+      cells, closeCells, siList, noList, entregables, pasos, sesiones, faqs,
+      mockProjects, mockPrompts, mockFiles,
+      onFaq, onCta, hoverOn, hoverOff, testimonios,
+      testimoniosDisplay: (this.props.mostrarTestimonios ?? false) ? 'block' : 'none',
+      stickyStyle: `position:fixed;left:0;right:0;bottom:0;z-index:90;background:rgba(0,0,0,0.96);backdrop-filter:blur(10px);border-top:1px solid #222226;padding:12px 16px 14px;transform:translateY(${S.sticky?'0':'130%'});transition:transform .32s cubic-bezier(.2,.7,.2,1);`
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<?php
+declare(strict_types=1);
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+ini_set('display_errors','0');
+set_exception_handler(function(Throwable $e){error_log((string)$e);http_response_code(500);echo json_encode(['error'=>'Error interno del servidor']);});
+$secure=!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off';
+ini_set('session.use_strict_mode','1');
+ini_set('session.cookie_httponly','1');
+ini_set('session.cookie_samesite','Lax');
+if($secure)ini_set('session.cookie_secure','1');
+session_name('UXFUL_ACADEMY');session_start();
+function send($data,$status=200){http_response_code($status);echo json_encode($data,JSON_UNESCAPED_UNICODE);exit;}
+function csrf(){if(empty($_SESSION['csrf']))$_SESSION['csrf']=bin2hex(random_bytes(32));return $_SESSION['csrf'];}
+function db(){static $pdo=null;if(!$pdo){$path=__DIR__.'/config.php';if(!is_file($path))send(['error'=>'Falta configurar MySQL'],503);$cfg=require $path;$pdo=new PDO($cfg['dsn'],$cfg['user'],$cfg['password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,PDO::ATTR_EMULATE_PREPARES=>false]);}return $pdo;}
+function user(){if(empty($_SESSION['uid']))return null;$q=db()->prepare('SELECT id,name,email,role FROM users WHERE id=?');$q->execute([$_SESSION['uid']]);return $q->fetch()?:null;}
+function requireUser(){ $u=user();if(!$u)send(['error'=>'Inicia sesión'],401);return $u; }
+$action=$_GET['action']??'session';
+function adminUser(){ $u=requireUser();if($u['role']!=='admin')send(['error'=>'Acceso denegado'],403);return $u; }
+function slugOk($s){return is_string($s)&&preg_match('/^[a-z0-9-]{2,120}$/',$s);}
+function coursePayload($b){$title=trim((string)($b['title']??''));$slug=(string)($b['slug']??'');$description=trim((string)($b['description']??''));$category=trim((string)($b['category']??''));$level=trim((string)($b['level']??''));$price=$b['price']??0;$status=(string)($b['status']??'draft');if(!slugOk($slug)||mb_strlen($title)<3||mb_strlen($title)>180||mb_strlen($description)>4000||mb_strlen($category)>80||mb_strlen($level)>80||!is_numeric($price)||$price<0||$price>999999||!in_array($status,['draft','published'],true))send(['error'=>'Datos del curso inválidos'],422);return [$slug,$title,$description,$category,$level,(float)$price,$status];}
+if($_SERVER['REQUEST_METHOD']==='GET'){
+ if($action==='courses'){ $q=db()->query("SELECT id,slug,title,description,category,level,price,status FROM courses WHERE status='published' ORDER BY created_at DESC");send(['courses'=>$q->fetchAll()]); }
+ if($action==='course'){ $slug=(string)($_GET['slug']??'');if(!slugOk($slug))send(['error'=>'Curso inválido'],422);$q=db()->prepare("SELECT id,slug,title,description,category,level,price FROM courses WHERE slug=? AND status='published'");$q->execute([$slug]);$c=$q->fetch();if(!$c)send(['error'=>'Curso no encontrado'],404);$q=db()->prepare('SELECT id,title,sort_order FROM course_modules WHERE course_id=? ORDER BY sort_order,id');$q->execute([$c['id']]);$mods=$q->fetchAll();$q=db()->prepare('SELECT l.id,l.module_id,l.title,l.sort_order FROM course_lessons l JOIN course_modules m ON m.id=l.module_id WHERE m.course_id=? ORDER BY m.sort_order,l.sort_order,l.id');$q->execute([$c['id']]);$enrolled=false;if($u=user()){$q=db()->prepare('SELECT 1 FROM enrollments WHERE user_id=? AND course_id=?');$q->execute([$u['id'],$c['id']]);$enrolled=(bool)$q->fetchColumn();}send(['course'=>$c,'modules'=>$mods,'lessons'=>$q->fetchAll(),'enrolled'=>$enrolled]); }
+ if($action==='my_courses'){ $u=requireUser();$q=db()->prepare("SELECT c.id,c.slug,c.title,c.category,(SELECT COUNT(*) FROM course_lessons l JOIN course_modules m ON m.id=l.module_id WHERE m.course_id=c.id) total_lessons,(SELECT COUNT(*) FROM lesson_progress p JOIN course_lessons l ON l.id=p.lesson_id JOIN course_modules m ON m.id=l.module_id WHERE m.course_id=c.id AND p.user_id=? AND p.completed=1) completed_lessons FROM enrollments e JOIN courses c ON c.id=e.course_id WHERE e.user_id=? ORDER BY e.created_at DESC");$q->execute([$u['id'],$u['id']]);send(['courses'=>$q->fetchAll()]); }
+ if($action==='learn'){ $u=requireUser();$slug=(string)($_GET['slug']??'');if(!slugOk($slug))send(['error'=>'Curso inválido'],422);$q=db()->prepare('SELECT c.id,c.title,c.slug FROM courses c JOIN enrollments e ON e.course_id=c.id WHERE c.slug=? AND e.user_id=?');$q->execute([$slug,$u['id']]);$c=$q->fetch();if(!$c)send(['error'=>'No tienes acceso a este curso'],403);$q=db()->prepare('SELECT id,title,sort_order FROM course_modules WHERE course_id=? ORDER BY sort_order,id');$q->execute([$c['id']]);$mods=$q->fetchAll();$q=db()->prepare('SELECT l.id,l.module_id,l.title,l.content,l.video_url,l.resource_url,COALESCE(p.completed,0) completed FROM course_lessons l JOIN course_modules m ON m.id=l.module_id LEFT JOIN lesson_progress p ON p.lesson_id=l.id AND p.user_id=? WHERE m.course_id=? ORDER BY m.sort_order,l.sort_order,l.id');$q->execute([$u['id'],$c['id']]);send(['course'=>$c,'modules'=>$mods,'lessons'=>$q->fetchAll()]); }
+ if($action==='admin_courses'){adminUser();$q=db()->query('SELECT id,slug,title,description,category,level,price,status FROM courses ORDER BY created_at DESC');send(['courses'=>$q->fetchAll()]);}
+ if($action==='admin_modules'){adminUser();$id=filter_input(INPUT_GET,'course_id',FILTER_VALIDATE_INT);if(!$id)send(['error'=>'Curso inválido'],422);$q=db()->prepare('SELECT id,title,sort_order FROM course_modules WHERE course_id=? ORDER BY sort_order,id');$q->execute([$id]);$modules=$q->fetchAll();$q=db()->prepare('SELECT l.id,l.module_id,l.title,l.content,l.video_url,l.resource_url,l.sort_order FROM course_lessons l JOIN course_modules m ON m.id=l.module_id WHERE m.course_id=? ORDER BY m.sort_order,l.sort_order,l.id');$q->execute([$id]);send(['modules'=>$modules,'lessons'=>$q->fetchAll()]);}
+ if($action==='admin_stats'){adminUser();send(['stats'=>['users'=>(int)db()->query('SELECT COUNT(*) FROM users')->fetchColumn(),'courses'=>(int)db()->query('SELECT COUNT(*) FROM courses')->fetchColumn(),'published'=>(int)db()->query("SELECT COUNT(*) FROM courses WHERE status='published'")->fetchColumn()]]);}
+ if($action==='session')send(['user'=>user(),'csrf'=>csrf()]);
+ if($action==='progress'){ $u=requireUser();$q=db()->prepare('SELECT course_slug,lesson_index,completed FROM course_progress WHERE user_id=?');$q->execute([$u['id']]);send(['progress'=>$q->fetchAll()]); }
+ if($action==='admin'){ $u=requireUser();if($u['role']!=='admin')send(['error'=>'Acceso denegado'],403);$q=db()->query('SELECT id,name,email,role,created_at FROM users ORDER BY created_at DESC LIMIT 100');send(['users'=>$q->fetchAll()]); }
+ send(['error'=>'Ruta no encontrada'],404);
+}
+if($_SERVER['REQUEST_METHOD']!=='POST')send(['error'=>'Método no permitido'],405);
+$raw=file_get_contents('php://input');if(strlen($raw)>10000)send(['error'=>'Solicitud demasiado grande'],413);
+$body=json_decode($raw,true);if(!is_array($body))send(['error'=>'JSON inválido'],400);
+if(!hash_equals(csrf(),(string)($_SERVER['HTTP_X_CSRF_TOKEN']??'')))send(['error'=>'Sesión caducada; actualiza la página'],419);
+if($action==='enroll'){ $u=requireUser();$cid=(int)($body['course_id']??0);$q=db()->prepare("SELECT id FROM courses WHERE id=? AND status='published' AND price=0");$q->execute([$cid]);if(!$q->fetch())send(['error'=>'Este curso no permite inscripción gratuita'],403);$q=db()->prepare('INSERT IGNORE INTO enrollments(user_id,course_id) VALUES(?,?)');$q->execute([$u['id'],$cid]);send(['ok'=>true]);}
+if($action==='lesson_complete'){ $u=requireUser();$lid=(int)($body['lesson_id']??0);$completed=$body['completed']??null;if($lid<1||!is_bool($completed))send(['error'=>'Datos inválidos'],422);$q=db()->prepare('SELECT 1 FROM course_lessons l JOIN course_modules m ON m.id=l.module_id JOIN enrollments e ON e.course_id=m.course_id WHERE l.id=? AND e.user_id=?');$q->execute([$lid,$u['id']]);if(!$q->fetch())send(['error'=>'Sin acceso a esta lección'],403);$q=db()->prepare('INSERT INTO lesson_progress(user_id,lesson_id,completed) VALUES(?,?,?) ON DUPLICATE KEY UPDATE completed=VALUES(completed)');$q->execute([$u['id'],$lid,$completed?1:0]);send(['ok'=>true]);}
+if($action==='course_save'){adminUser();[$slug,$title,$desc,$cat,$level,$price,$status]=coursePayload($body);$id=(int)($body['id']??0);try{if($id){$q=db()->prepare('UPDATE courses SET slug=?,title=?,description=?,category=?,level=?,price=?,status=? WHERE id=?');$q->execute([$slug,$title,$desc,$cat,$level,$price,$status,$id]);if(!$q->rowCount()){ $q=db()->prepare('SELECT id FROM courses WHERE id=?');$q->execute([$id]);if(!$q->fetch())send(['error'=>'Curso no encontrado'],404);}}else{$q=db()->prepare('INSERT INTO courses(slug,title,description,category,level,price,status) VALUES(?,?,?,?,?,?,?)');$q->execute([$slug,$title,$desc,$cat,$level,$price,$status]);$id=(int)db()->lastInsertId();}}catch(PDOException $e){if($e->getCode()==='23000')send(['error'=>'El identificador del curso ya existe'],409);throw $e;}send(['ok'=>true,'id'=>$id]);}
+if($action==='course_delete'){adminUser();$id=(int)($body['id']??0);if($id<1)send(['error'=>'Curso inválido'],422);$q=db()->prepare('DELETE FROM courses WHERE id=?');$q->execute([$id]);send(['ok'=>true]);}
+if($action==='module_save'){adminUser();$cid=(int)($body['course_id']??0);$id=(int)($body['id']??0);$title=trim((string)($body['title']??''));$order=(int)($body['sort_order']??0);if($cid<1||mb_strlen($title)<2||mb_strlen($title)>180||$order<0||$order>10000)send(['error'=>'Módulo inválido'],422);if($id){$q=db()->prepare('UPDATE course_modules SET title=?,sort_order=? WHERE id=? AND course_id=?');$q->execute([$title,$order,$id,$cid]);}else{$q=db()->prepare('INSERT INTO course_modules(course_id,title,sort_order) VALUES(?,?,?)');$q->execute([$cid,$title,$order]);$id=(int)db()->lastInsertId();}send(['ok'=>true,'id'=>$id]);}
+if($action==='module_delete'){adminUser();$id=(int)($body['id']??0);$q=db()->prepare('DELETE FROM course_modules WHERE id=?');$q->execute([$id]);send(['ok'=>true]);}
+if($action==='lesson_save'){adminUser();$mid=(int)($body['module_id']??0);$id=(int)($body['id']??0);$title=trim((string)($body['title']??''));$content=trim((string)($body['content']??''));$video=trim((string)($body['video_url']??''));$resource=trim((string)($body['resource_url']??''));$order=(int)($body['sort_order']??0);if($mid<1||mb_strlen($title)<2||mb_strlen($title)>180||mb_strlen($content)>20000||$order<0||$order>10000)send(['error'=>'Lección inválida'],422);foreach([$video,$resource] as $url){if($url!==''&&(!filter_var($url,FILTER_VALIDATE_URL)||!in_array(parse_url($url,PHP_URL_SCHEME),['https'],true)))send(['error'=>'Usa enlaces HTTPS válidos'],422);}if($id){$q=db()->prepare('UPDATE course_lessons SET title=?,content=?,video_url=?,resource_url=?,sort_order=? WHERE id=? AND module_id=?');$q->execute([$title,$content,$video,$resource,$order,$id,$mid]);}else{$q=db()->prepare('INSERT INTO course_lessons(module_id,title,content,video_url,resource_url,sort_order) VALUES(?,?,?,?,?,?)');$q->execute([$mid,$title,$content,$video,$resource,$order]);$id=(int)db()->lastInsertId();}send(['ok'=>true,'id'=>$id]);}
+if($action==='lesson_delete'){adminUser();$id=(int)($body['id']??0);$q=db()->prepare('DELETE FROM course_lessons WHERE id=?');$q->execute([$id]);send(['ok'=>true]);}
+if($action==='register'){
+ $name=trim((string)($body['name']??''));$email=strtolower(trim((string)($body['email']??'')));$pass=(string)($body['password']??'');
+ if(mb_strlen($name)<2||mb_strlen($name)>120||!filter_var($email,FILTER_VALIDATE_EMAIL)||strlen($pass)<10||strlen($pass)>200)send(['error'=>'Verifica nombre, correo y contraseña (mínimo 10 caracteres)'],422);
+ try{$q=db()->prepare("INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,'student')");$q->execute([$name,$email,password_hash($pass,PASSWORD_DEFAULT)]);}catch(PDOException $e){if($e->getCode()==='23000')send(['error'=>'Este correo ya está registrado'],409);throw $e;}
+ session_regenerate_id(true);$_SESSION['uid']=(int)db()->lastInsertId();send(['user'=>user(),'csrf'=>csrf()],201);
+}
+if($action==='login'){
+ $email=strtolower(trim((string)($body['email']??'')));$pass=(string)($body['password']??'');
+ $q=db()->prepare('SELECT id,password_hash FROM users WHERE email=?');$q->execute([$email]);$found=$q->fetch();
+ if(!$found||!password_verify($pass,$found['password_hash']))send(['error'=>'Credenciales incorrectas'],401);
+ session_regenerate_id(true);$_SESSION['uid']=(int)$found['id'];send(['user'=>user(),'csrf'=>csrf()]);
+}
+if($action==='logout'){$_SESSION=[];session_regenerate_id(true);send(['user'=>null,'csrf'=>csrf()]);}
+if($action==='progress'){
+ $u=requireUser();$slug=(string)($body['course']??'');$index=$body['lesson']??null;$completed=$body['completed']??null;
+ if(!preg_match('/^[a-z0-9-]{1,120}$/',$slug)||!is_int($index)||$index<0||$index>500||!is_bool($completed))send(['error'=>'Datos inválidos'],422);
+ $q=db()->prepare('INSERT INTO course_progress(user_id,course_slug,lesson_index,completed) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE completed=VALUES(completed)');$q->execute([$u['id'],$slug,$index,$completed?1:0]);send(['ok'=>true]);
+}
+send(['error'=>'Ruta no encontrada'],404);

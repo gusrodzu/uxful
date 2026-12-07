@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  @keyframes hsPulse{0%{transform:scale(1);opacity:.55}70%{transform:scale(2.8);opacity:0}100%{opacity:0}}
+</style>
+</helmet>
+<div style="position:relative;width:20px;height:20px;font-family:'Space Grotesk',sans-serif;z-index:{{hostZ}};">
+  <span style="position:absolute;inset:0;border-radius:50%;background:{{color}};display:{{pulseDisplay}};animation:hsPulse 1.9s ease-out infinite;pointer-events:none;"></span>
+  <button onClick="{{open}}" style="position:relative;z-index:3;width:20px;height:20px;border-radius:50%;border:2px solid #0A0A0A;cursor:pointer;background:{{dotBg}};color:{{glyphColor}};font-size:11px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 0 0 1px rgba(245,240,232,0.25),0 2px 6px rgba(0,0,0,0.5);">{{glyph}}</button>
+  <div ref="{{tipRef}}" style="display:{{tipDisplay}};position:absolute;z-index:9999;width:236px;{{tipPosStyle}}background:#1A1A1D;border:1px solid #2F2F35;border-radius:7px;padding:15px;text-align:left;box-shadow:0 18px 44px rgba(0,0,0,0.65);">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:#0A0A0A;background:{{color}};border-radius:3px;padding:2px 6px;">{{numLabel}}</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:13.5px;font-weight:700;color:#F5F0E8;line-height:1.2;">{{label}}</span>
+    </div>
+    <p style="font-size:12px;line-height:1.55;color:#A0A0A0;margin:0 0 13px;">{{why}}</p>
+    <div style="display:flex;gap:8px;">
+      <button onClick="{{have}}" style="flex:1;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.04em;padding:9px 6px;border-radius:4px;border:1px solid #C8FF3C;background:{{haveBg}};color:{{haveFg}};cursor:pointer;">✓ LO TENGO</button>
+      <button onClick="{{missing}}" style="flex:1;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.04em;padding:9px 6px;border-radius:4px;border:1px solid #E24B4A;background:{{missBg}};color:{{missFg}};cursor:pointer;">✗ ME FALTA</button>
+    </div>
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:260,&quot;height&quot;:120}}">
+class Component extends DCLogic {
+  constructor(props){ super(props); this.tipRef = React.createRef(); }
+
+  componentDidUpdate(){ this.elevate(); this.clamp(); }
+  componentDidMount(){ this.elevate(); this.clamp(); }
+  componentWillUnmount(){ this.lower(); }
+
+  lower(){ (this._raised||[]).forEach(r=>{ r.node.style.zIndex = r.prev; }); this._raised = []; }
+
+  // a child z-index can't beat a later positioned SIBLING of an ancestor,
+  // so raise every positioned ancestor up to (not including) the section
+  elevate(){
+    this.lower();
+    const el = this.tipRef.current;
+    if(!el || !(this.props||{}).active) return;
+    let n = el.parentElement;
+    while(n && n !== document.body && n.tagName !== 'SECTION'){
+      const cs = getComputedStyle(n);
+      if(cs.position !== 'static' || cs.zIndex !== 'auto' || cs.transform !== 'none'){
+        this._raised.push({ node:n, prev:n.style.zIndex });
+        n.style.zIndex = '9998';
+      }
+      n = n.parentElement;
+    }
+  }
+
+  // keep the panel inside the window no matter which `pos` was authored
+  clamp(){
+    const el = this.tipRef.current;
+    if(!el || !(this.props||{}).active) return;
+    el.style.marginLeft = '0px';
+    const pad = 12;
+    const r = el.getBoundingClientRect();
+    const vw = window.innerWidth || document.documentElement.clientWidth;
+    let dx = 0;
+    if(r.right > vw - pad) dx = -(r.right - (vw - pad));
+    else if(r.left < pad) dx = pad - r.left;
+    if(dx) el.style.marginLeft = dx + 'px';
+  }
+
+  renderVals(){
+    const p = this.props || {};
+    const isHave = p.state==='have', isMiss = p.state==='missing', marked = isHave||isMiss;
+    const dotBg = isHave ? '#C8FF3C' : isMiss ? '#E24B4A' : (p.color||'#7F77DD');
+    const pos = p.pos || 'below';
+    const map = {
+      'below':'top:30px;left:50%;transform:translateX(-50%);',
+      'above':'bottom:30px;left:50%;transform:translateX(-50%);',
+      'right':'left:30px;top:50%;transform:translateY(-50%);',
+      'left':'right:30px;top:50%;transform:translateY(-50%);',
+      'below-left':'top:30px;right:-6px;',
+      'below-right':'top:30px;left:-6px;',
+      'above-left':'bottom:30px;right:-6px;',
+      'above-right':'bottom:30px;left:-6px;'
+    };
+    return {
+      color: p.color||'#7F77DD', label: p.label||'', why: p.why||'', numLabel: String(p.num||''),
+      dotBg, glyph: isHave?'✓':isMiss?'✗':'', glyphColor: isHave?'#0A0A0A':'#fff',
+      tipRef: this.tipRef,
+      hostZ: p.active ? 9999 : 20,
+      pulseDisplay: marked?'none':'block',
+      tipDisplay: p.active?'block':'none',
+      tipPosStyle: map[pos]||map.below,
+      haveBg: isHave?'#C8FF3C':'transparent', haveFg: isHave?'#0A0A0A':'#C8FF3C',
+      missBg: isMiss?'#E24B4A':'transparent', missFg: isMiss?'#fff':'#E24B4A',
+      open: ()=> p.onOpen && p.onOpen(p.num),
+      have: ()=> p.onHave && p.onHave(p.num),
+      missing: ()=> p.onMissing && p.onMissing(p.num)
+    };
+  }
+}
+</script>
+</body>
+</html>
